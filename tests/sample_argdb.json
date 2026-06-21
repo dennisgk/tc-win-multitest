@@ -1,0 +1,11 @@
+[
+  {
+    "name": "NtJsonSynthetic",
+    "id": 3000,
+    "args": [
+      {"name": "Handle", "type": "HANDLE", "dir": "in", "policy": "handle"},
+      {"name": "Buffer", "type": "PVOID", "dir": "out", "policy": "buffer", "size_from": 2},
+      {"name": "Length", "type": "ULONG", "dir": "in", "policy": "scalar"}
+    ]
+  }
+]
