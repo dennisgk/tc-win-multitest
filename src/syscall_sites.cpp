@@ -2,6 +2,7 @@
 #include "memory_reader.h"
 #include "util.h"
 #include <algorithm>
+#include <cstdio>
 
 std::wstring query_module_path(HANDLE process, uint64_t base) {
     (void)process;
@@ -51,6 +52,19 @@ std::vector<SyscallSiteInfo> discover_exported_syscall_sites(HANDLE process, con
                     if (stub[j] == 0x0f && stub[j + 1] == 0x05) { syscallOff = j; break; }
                 }
                 if (syscallOff < 0) continue;
+                if (num == 15) {
+                    fprintf(stderr,
+                            "[syscall_sites] name=%s num=%u module.base=0x%llx exported_rva=0x%x off=%d "
+                            "syscallOff=0x%x computed_address=0x%llx computed_module_offset=0x%x "
+                            "stub[0..7]=%02x %02x %02x %02x %02x %02x %02x %02x\n",
+                            name.c_str(), num,
+                            static_cast<unsigned long long>(module.base),
+                            rva, off, syscallOff,
+                            static_cast<unsigned long long>(module.base + rva + syscallOff),
+                            rva + syscallOff,
+                            stub[0], stub[1], stub[2], stub[3], stub[4], stub[5], stub[6], stub[7]);
+                    fflush(stderr);
+                }
                 SyscallSiteInfo s{};
                 s.name = name.rfind("Zw", 0) == 0 ? "Nt" + name.substr(2) : name;
                 s.rec.site_id = ++sid;
